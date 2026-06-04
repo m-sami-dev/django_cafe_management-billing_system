@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+{% block page_title %}New Order{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h4><i class="fas fa-plus me-2"></i>Create New Order</h4>
+  <a href="{% url 'order_list' %}" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-1"></i>Back</a>
+</div>
+<form method="post" id="orderForm">
+{% csrf_token %}
+<div class="row g-3">
+  <div class="col-lg-8">
+    <!-- Order Items -->
+    <div class="table-card mb-3">
+      <div class="card-header-custom">
+        <h6><i class="fas fa-shopping-bag me-2"></i>Order Items</h6>
+        <button type="button" class="btn btn-sm btn-outline-primary" id="addItem">
+          <i class="fas fa-plus me-1"></i>Add Item
+        </button>
+      </div>
+      <div class="p-3">
+        {{ formset.management_form }}
+        <div id="formset-container">
+          {% for item_form in formset %}
+          <div class="order-item-row" id="form-{{ forloop.counter0 }}">
+            <div class="row g-2 align-items-end">
+              <div class="col-md-6">
+                <label class="form-label small">Menu Item</label>
+                {{ item_form.menu_item }}
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small">Quantity</label>
+                {{ item_form.quantity }}
+              </div>
+              <div class="col-md-2">
+                <label class="form-label small">Price</label>
+                <input type="text" class="form-control item-price" readonly placeholder="0.00">
+              </div>
+              <div class="col-md-1">
+                {% if not forloop.first %}
+                <button type="button" class="btn btn-outline-danger btn-sm remove-item"><i class="fas fa-times"></i></button>
+                {% endif %}
+                {{ item_form.DELETE }}
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        <div class="mt-3 text-end">
+          <strong>Estimated Total: PKR <span id="totalDisplay">0.00</span></strong>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="form-card mb-3">
+      <h6 style="color:var(--primary);" class="mb-3"><i class="fas fa-user me-2"></i>Customer</h6>
+      {{ order_form.customer }}
+      <a href="{% url 'customer_create' %}?next={% url 'order_create' %}" class="btn btn-sm btn-outline-secondary mt-2 w-100">
+        <i class="fas fa-user-plus me-1"></i>New Customer
+      </a>
+    </div>
+    <div class="form-card mb-3">
+      <h6 style="color:var(--primary);" class="mb-3"><i class="fas fa-sticky-note me-2"></i>Notes</h6>
+      {{ order_form.notes }}
+    </div>
+    <button type="submit" class="btn btn-primary w-100 btn-lg">
+      <i class="fas fa-check me-2"></i>Create Order
+    </button>
+  </div>
+</div>
+</form>
+
+{% endblock %}
+{% block extra_js %}
+<script>
+// Store item prices
+const itemPrices = {};
+{% for item in menu_items %}
+itemPrices[{{ item.pk }}] = {{ item.price }};
+{% endfor %}
+
+function updateTotal() {
+  let total = 0;
+  document.querySelectorAll('.order-item-row').forEach(row => {
+    if (row.style.display === 'none') return;
+    const select = row.querySelector('select');
+    const qtyInput = row.querySelector('input[id*="quantity"]');
+    const priceDisplay = row.querySelector('.item-price');
+    if (select && qtyInput) {
+      const itemId = parseInt(select.value);
+      const qty = parseInt(qtyInput.value) || 0;
+      const price = itemPrices[itemId] || 0;
+      if (priceDisplay) priceDisplay.value = 'PKR ' + price.toFixed(2);
+      total += price * qty;
+    }
+  });
+  document.getElementById('totalDisplay').textContent = total.toFixed(2);
+}
+
+document.addEventListener('change', updateTotal);
+document.addEventListener('input', updateTotal);
+
+// Add item row
+let formCount = {{ formset.total_form_count }};
+document.getElementById('addItem').addEventListener('click', function() {
+  const container = document.getElementById('formset-container');
+  const template = container.querySelector('.order-item-row').cloneNode(true);
+  template.id = 'form-' + formCount;
+  
+  // Update all input names/ids
+  template.querySelectorAll('input, select').forEach(el => {
+    el.name = el.name.replace(/form-\d+/, 'form-' + formCount);
+    el.id = el.id.replace(/form-\d+/, 'form-' + formCount);
+    if (el.type !== 'checkbox') el.value = '';
+  });
+  
+  // Add remove button
+  const lastCol = template.querySelector('.col-md-1');
+  if (!lastCol.querySelector('.remove-item')) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-outline-danger btn-sm remove-item';
+    btn.innerHTML = '<i class="fas fa-times"></i>';
+    lastCol.insertBefore(btn, lastCol.firstChild);
+  }
+  
+  container.appendChild(template);
+  formCount++;
+  document.getElementById('id_form-TOTAL_FORMS').value = formCount;
+});
+
+// Remove item
+document.addEventListener('click', function(e) {
+  if (e.target.closest('.remove-item')) {
+    const row = e.target.closest('.order-item-row');
+    const deleteCheck = row.querySelector('input[type="checkbox"]');
+    if (deleteCheck) deleteCheck.checked = true;
+    row.style.display = 'none';
+    updateTotal();
+  }
+});
+</script>
+{% endblock %}

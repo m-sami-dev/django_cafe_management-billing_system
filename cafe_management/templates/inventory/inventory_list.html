@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block page_title %}Inventory{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h4><i class="fas fa-boxes me-2"></i>Inventory</h4>
+  <a href="{% url 'inventory_create' %}" class="btn btn-primary"><i class="fas fa-plus me-1"></i>Add Item</a>
+</div>
+{% if low_stock %}
+<div class="alert alert-warning d-flex align-items-center mb-3">
+  <i class="fas fa-exclamation-triangle me-2"></i>
+  <strong>{{ low_stock|length }} item(s) are below minimum stock level.</strong>
+  <a href="{% url 'purchase_create' %}" class="btn btn-sm btn-warning ms-3">Record Purchase</a>
+</div>
+{% endif %}
+<div class="table-card">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead><tr><th>Item Name</th><th>Quantity</th><th>Unit</th><th>Min Stock</th><th>Supplier</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+      {% for item in items %}
+      <tr>
+        <td><strong>{{ item.item_name }}</strong></td>
+        <td class="{% if item.is_low_stock %}text-danger fw-bold{% endif %}">{{ item.quantity }}</td>
+        <td>{{ item.get_unit_display }}</td>
+        <td>{{ item.minimum_stock }}</td>
+        <td>{{ item.supplier.name|default:'-' }}</td>
+        <td>
+          {% if item.is_low_stock %}
+          <span class="low-stock-badge"><i class="fas fa-exclamation-triangle me-1"></i>Low Stock</span>
+          {% else %}
+          <span class="badge bg-success">OK</span>
+          {% endif %}
+        </td>
+        <td>
+          <a href="{% url 'inventory_update' item.pk %}" class="btn btn-sm btn-outline-primary"><i class="fas fa-edit"></i></a>
+          <a href="{% url 'inventory_delete' item.pk %}" class="btn btn-sm btn-outline-danger ms-1"><i class="fas fa-trash"></i></a>
+        </td>
+      </tr>
+      {% empty %}<tr><td colspan="7" class="text-center text-muted py-4">No inventory items.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

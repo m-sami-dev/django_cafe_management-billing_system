@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block page_title %}Delete Customer{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-5">
+  <div class="form-card text-center">
+    <div style="font-size:3rem;color:var(--danger);"><i class="fas fa-exclamation-triangle"></i></div>
+    <h5 class="mt-2">Delete Customer?</h5>
+    <p>Delete <strong>{{ customer.name }}</strong>? This will also remove their order history.</p>
+    <form method="post" class="d-inline">{% csrf_token %}
+      <button type="submit" class="btn btn-danger"><i class="fas fa-trash me-1"></i>Delete</button>
+    </form>
+    <a href="{% url 'customer_list' %}" class="btn btn-outline-secondary ms-2">Cancel</a>
+  </div>
+</div></div>
+{% endblock %}

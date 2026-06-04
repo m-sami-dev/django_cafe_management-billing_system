@@ -1,0 +1,211 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard - Cafe Manager{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block content %}
+{% if role == 'admin' %}
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="d-flex justify-content-between align-items-start">
+        <div><div class="stat-value">{{ total_orders }}</div><div class="stat-label">Total Orders</div></div>
+        <div class="stat-icon" style="background:#fff3cd;"><i class="fas fa-receipt" style="color:#856404;"></i></div>
+      </div>
+      <div class="mt-2" style="font-size:0.78rem;color:var(--text-muted);">{{ pending_orders }} pending · {{ completed_orders }} completed</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="d-flex justify-content-between align-items-start">
+        <div><div class="stat-value">PKR {{ total_revenue|floatformat:0 }}</div><div class="stat-label">Total Revenue</div></div>
+        <div class="stat-icon" style="background:#d1e7dd;"><i class="fas fa-rupee-sign" style="color:#0f5132;"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="d-flex justify-content-between align-items-start">
+        <div><div class="stat-value">{{ total_customers }}</div><div class="stat-label">Total Customers</div></div>
+        <div class="stat-icon" style="background:#cff4fc;"><i class="fas fa-users" style="color:#055160;"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="d-flex justify-content-between align-items-start">
+        <div><div class="stat-value">{{ total_menu_items }}</div><div class="stat-label">Menu Items</div></div>
+        <div class="stat-icon" style="background:#f8d7da;"><i class="fas fa-utensils" style="color:#842029;"></i></div>
+      </div>
+      {% if low_stock_count > 0 %}<div class="mt-2"><span class="low-stock-badge"><i class="fas fa-exclamation-triangle me-1"></i>{{ low_stock_count }} low stock</span></div>{% endif %}
+    </div>
+  </div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="table-card">
+      <div class="card-header-custom">
+        <h6><i class="fas fa-clock me-2"></i>Recent Orders</h6>
+        <a href="{% url 'order_list' %}" class="btn btn-sm btn-outline-primary">View All</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead><tr><th>#</th><th>Customer</th><th>Cashier</th><th>Amount</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+          {% for order in recent_orders %}
+          <tr>
+            <td>#{{ order.id }}</td><td>{{ order.customer.name }}</td>
+            <td>{{ order.cashier.username|default:'-' }}</td>
+            <td>PKR {{ order.total_amount }}</td>
+            <td><span class="badge badge-{{ order.status }}">{{ order.get_status_display }}</span></td>
+            <td><a href="{% url 'order_detail' order.pk %}" class="btn btn-sm btn-outline-secondary"><i class="fas fa-eye"></i></a></td>
+          </tr>
+          {% empty %}<tr><td colspan="6" class="text-center text-muted py-3">No orders yet</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="table-card">
+      <div class="card-header-custom"><h6><i class="fas fa-bolt me-2"></i>Quick Actions</h6></div>
+      <div class="p-3 d-grid gap-2">
+        <a href="{% url 'order_create' %}" class="btn btn-primary"><i class="fas fa-plus me-2"></i>New Order</a>
+        <a href="{% url 'customer_create' %}" class="btn btn-outline-primary"><i class="fas fa-user-plus me-2"></i>Add Customer</a>
+        <a href="{% url 'menu_item_create' %}" class="btn btn-outline-primary"><i class="fas fa-utensils me-2"></i>Add Menu Item</a>
+        <a href="{% url 'sales_report' %}" class="btn btn-outline-secondary"><i class="fas fa-chart-line me-2"></i>Sales Report</a>
+        <a href="{% url 'inventory_list' %}" class="btn btn-outline-secondary"><i class="fas fa-boxes me-2"></i>Inventory</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% elif role == 'manager' %}
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="d-flex justify-content-between align-items-start">
+        <div><div class="stat-value">{{ total_inventory }}</div><div class="stat-label">Inventory Items</div></div>
+        <div class="stat-icon" style="background:#fff3cd;"><i class="fas fa-boxes" style="color:#856404;"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="d-flex justify-content-between align-items-start">
+        <div><div class="stat-value">{{ low_stock_count }}</div><div class="stat-label">Low Stock</div></div>
+        <div class="stat-icon" style="background:#f8d7da;"><i class="fas fa-exclamation-triangle" style="color:#842029;"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="d-flex justify-content-between align-items-start">
+        <div><div class="stat-value">{{ total_suppliers }}</div><div class="stat-label">Suppliers</div></div>
+        <div class="stat-icon" style="background:#d1e7dd;"><i class="fas fa-truck" style="color:#0f5132;"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="d-flex justify-content-between align-items-start">
+        <div><div class="stat-value">PKR {{ total_revenue|floatformat:0 }}</div><div class="stat-label">Revenue</div></div>
+        <div class="stat-icon" style="background:#cff4fc;"><i class="fas fa-rupee-sign" style="color:#055160;"></i></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="table-card">
+      <div class="card-header-custom"><h6><i class="fas fa-exclamation-triangle me-2 text-warning"></i>Low Stock Items</h6><a href="{% url 'inventory_list' %}" class="btn btn-sm btn-outline-primary">View All</a></div>
+      <div class="table-responsive">
+        <table class="table mb-0">
+          <thead><tr><th>Item</th><th>Stock</th><th>Min</th></tr></thead>
+          <tbody>
+          {% for item in low_stock_items %}
+          <tr><td>{{ item.item_name }}</td><td class="text-danger fw-bold">{{ item.quantity }} {{ item.unit }}</td><td>{{ item.minimum_stock }}</td></tr>
+          {% empty %}<tr><td colspan="3" class="text-center text-muted py-3">All items sufficiently stocked</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="table-card">
+      <div class="card-header-custom"><h6><i class="fas fa-shopping-cart me-2"></i>Recent Purchases</h6><a href="{% url 'purchase_create' %}" class="btn btn-sm btn-primary"><i class="fas fa-plus me-1"></i>Record</a></div>
+      <div class="table-responsive">
+        <table class="table mb-0">
+          <thead><tr><th>Supplier</th><th>Item</th><th>Qty</th><th>Cost</th></tr></thead>
+          <tbody>
+          {% for p in recent_purchases %}
+          <tr><td>{{ p.supplier.name }}</td><td>{{ p.inventory_item.item_name }}</td><td>{{ p.quantity }}</td><td>PKR {{ p.cost }}</td></tr>
+          {% empty %}<tr><td colspan="4" class="text-center text-muted py-3">No purchases yet</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% elif role == 'cashier' %}
+<div class="row g-3 mb-4">
+  <div class="col-sm-4">
+    <div class="stat-card">
+      <div class="d-flex justify-content-between align-items-start">
+        <div><div class="stat-value">{{ today_orders }}</div><div class="stat-label">Today's Orders</div></div>
+        <div class="stat-icon" style="background:#fff3cd;"><i class="fas fa-receipt" style="color:#856404;"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-4">
+    <div class="stat-card">
+      <div class="d-flex justify-content-between align-items-start">
+        <div><div class="stat-value">PKR {{ today_revenue|floatformat:0 }}</div><div class="stat-label">Today's Revenue</div></div>
+        <div class="stat-icon" style="background:#d1e7dd;"><i class="fas fa-rupee-sign" style="color:#0f5132;"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-4">
+    <div class="stat-card">
+      <div class="d-flex justify-content-between align-items-start">
+        <div><div class="stat-value">{{ pending_orders }}</div><div class="stat-label">Pending</div></div>
+        <div class="stat-icon" style="background:#f8d7da;"><i class="fas fa-clock" style="color:#842029;"></i></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="table-card">
+      <div class="card-header-custom">
+        <h6><i class="fas fa-history me-2"></i>My Recent Orders</h6>
+        <a href="{% url 'order_create' %}" class="btn btn-sm btn-primary"><i class="fas fa-plus me-1"></i>New Order</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead><tr><th>#</th><th>Customer</th><th>Amount</th><th>Status</th><th>Time</th><th></th></tr></thead>
+          <tbody>
+          {% for order in recent_orders %}
+          <tr>
+            <td>#{{ order.id }}</td><td>{{ order.customer.name }}</td>
+            <td>PKR {{ order.total_amount }}</td>
+            <td><span class="badge badge-{{ order.status }}">{{ order.get_status_display }}</span></td>
+            <td style="font-size:0.8rem;">{{ order.order_date|date:"M d, H:i" }}</td>
+            <td><a href="{% url 'order_detail' order.pk %}" class="btn btn-sm btn-outline-secondary"><i class="fas fa-eye"></i></a></td>
+          </tr>
+          {% empty %}<tr><td colspan="6" class="text-center text-muted py-3">No orders today</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="table-card">
+      <div class="card-header-custom"><h6><i class="fas fa-bolt me-2"></i>Quick Actions</h6></div>
+      <div class="p-3 d-grid gap-2">
+        <a href="{% url 'order_create' %}" class="btn btn-primary"><i class="fas fa-plus me-2"></i>New Order</a>
+        <a href="{% url 'customer_create' %}" class="btn btn-outline-primary"><i class="fas fa-user-plus me-2"></i>Add Customer</a>
+        <a href="{% url 'order_list' %}" class="btn btn-outline-secondary"><i class="fas fa-list me-2"></i>All Orders</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

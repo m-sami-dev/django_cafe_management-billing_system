@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block page_title %}Customer Detail{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h4><i class="fas fa-user me-2"></i>{{ customer.name }}</h4>
+  <div>
+    <a href="{% url 'order_create' %}" class="btn btn-primary"><i class="fas fa-plus me-1"></i>New Order</a>
+    <a href="{% url 'customer_update' customer.pk %}" class="btn btn-outline-primary ms-2"><i class="fas fa-edit me-1"></i>Edit</a>
+    <a href="{% url 'customer_list' %}" class="btn btn-outline-secondary ms-2"><i class="fas fa-arrow-left me-1"></i>Back</a>
+  </div>
+</div>
+<div class="row g-3">
+  <div class="col-md-4">
+    <div class="form-card">
+      <h6 class="mb-3" style="color:var(--primary);">Contact Info</h6>
+      <p><i class="fas fa-phone me-2 text-muted"></i>{{ customer.phone }}</p>
+      <p><i class="fas fa-envelope me-2 text-muted"></i>{{ customer.email|default:'N/A' }}</p>
+      <p><i class="fas fa-calendar me-2 text-muted"></i>Joined {{ customer.created_at|date:"M d, Y" }}</p>
+      <hr>
+      <p><strong>Total Orders:</strong> {{ orders.count }}</p>
+    </div>
+  </div>
+  <div class="col-md-8">
+    <div class="table-card">
+      <div class="card-header-custom"><h6><i class="fas fa-receipt me-2"></i>Order History</h6></div>
+      <div class="table-responsive">
+        <table class="table mb-0">
+          <thead><tr><th>#</th><th>Date</th><th>Amount</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+          {% for order in orders %}
+          <tr>
+            <td>#{{ order.id }}</td>
+            <td>{{ order.order_date|date:"M d, Y H:i" }}</td>
+            <td>PKR {{ order.total_amount }}</td>
+            <td><span class="badge badge-{{ order.status }}">{{ order.get_status_display }}</span></td>
+            <td><a href="{% url 'order_detail' order.pk %}" class="btn btn-sm btn-outline-secondary"><i class="fas fa-eye"></i></a></td>
+          </tr>
+          {% empty %}<tr><td colspan="5" class="text-center text-muted py-3">No orders yet.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

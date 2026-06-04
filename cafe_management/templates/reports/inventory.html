@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% block page_title %}Inventory Report{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h4><i class="fas fa-chart-bar me-2"></i>Inventory Report</h4>
+  <div>
+    <a href="{% url 'sales_report' %}" class="btn btn-outline-secondary me-2">Sales</a>
+    <a href="{% url 'menu_report' %}" class="btn btn-outline-secondary">Menu</a>
+  </div>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-sm-4">
+    <div class="stat-card">
+      <div class="d-flex justify-content-between">
+        <div><div class="stat-value">{{ total_items }}</div><div class="stat-label">Total Items</div></div>
+        <div class="stat-icon" style="background:#d1e7dd;"><i class="fas fa-boxes" style="color:#0f5132;"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-4">
+    <div class="stat-card">
+      <div class="d-flex justify-content-between">
+        <div><div class="stat-value">{{ low_stock_count }}</div><div class="stat-label">Low Stock</div></div>
+        <div class="stat-icon" style="background:#f8d7da;"><i class="fas fa-exclamation-triangle" style="color:#842029;"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-4">
+    <div class="stat-card">
+      <div class="d-flex justify-content-between">
+        <div><div class="stat-value">{{ total_quantity|floatformat:1 }}</div><div class="stat-label">Total Quantity</div></div>
+        <div class="stat-icon" style="background:#cff4fc;"><i class="fas fa-weight" style="color:#055160;"></i></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if low_stock %}
+<div class="table-card mb-4">
+  <div class="card-header-custom">
+    <h6 class="text-danger"><i class="fas fa-exclamation-triangle me-2"></i>Low Stock Alert</h6>
+    <a href="{% url 'purchase_create' %}" class="btn btn-sm btn-warning">Record Purchase</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table mb-0">
+      <thead><tr><th>Item</th><th>Current Qty</th><th>Min Required</th><th>Unit</th><th>Supplier</th></tr></thead>
+      <tbody>
+      {% for item in low_stock %}
+      <tr class="table-warning">
+        <td><strong>{{ item.item_name }}</strong></td>
+        <td class="text-danger fw-bold">{{ item.quantity }}</td>
+        <td>{{ item.minimum_stock }}</td>
+        <td>{{ item.get_unit_display }}</td>
+        <td>{{ item.supplier.name|default:'-' }}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<div class="table-card">
+  <div class="card-header-custom"><h6><i class="fas fa-list me-2"></i>All Inventory Items</h6></div>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead><tr><th>Item</th><th>Qty</th><th>Unit</th><th>Min Stock</th><th>Supplier</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for item in items %}
+      <tr>
+        <td>{{ item.item_name }}</td>
+        <td class="{% if item.is_low_stock %}text-danger fw-bold{% endif %}">{{ item.quantity }}</td>
+        <td>{{ item.get_unit_display }}</td>
+        <td>{{ item.minimum_stock }}</td>
+        <td>{{ item.supplier.name|default:'-' }}</td>
+        <td>{% if item.is_low_stock %}<span class="low-stock-badge">Low Stock</span>{% else %}<span class="badge bg-success">OK</span>{% endif %}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

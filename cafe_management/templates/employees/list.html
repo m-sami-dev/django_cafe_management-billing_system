@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block page_title %}Employees{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h4><i class="fas fa-id-badge me-2"></i>Employees</h4>
+  <a href="{% url 'employee_create' %}" class="btn btn-primary"><i class="fas fa-plus me-1"></i>Add Employee</a>
+</div>
+<div class="table-card">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead><tr><th>ID</th><th>Name</th><th>Position</th><th>Phone</th><th>Salary</th><th>Joining Date</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+      {% for emp in employees %}
+      <tr>
+        <td>{{ emp.employee_id }}</td>
+        <td><strong>{{ emp.name }}</strong></td>
+        <td><span class="badge" style="background:var(--secondary);color:var(--primary-dark);">{{ emp.get_position_display }}</span></td>
+        <td>{{ emp.phone }}</td>
+        <td>PKR {{ emp.salary }}</td>
+        <td>{{ emp.joining_date|date:"M d, Y" }}</td>
+        <td>{% if emp.is_active %}<span class="badge bg-success">Active</span>{% else %}<span class="badge bg-secondary">Inactive</span>{% endif %}</td>
+        <td>
+          <a href="{% url 'employee_update' emp.pk %}" class="btn btn-sm btn-outline-primary"><i class="fas fa-edit"></i></a>
+          <a href="{% url 'employee_delete' emp.pk %}" class="btn btn-sm btn-outline-danger ms-1"><i class="fas fa-trash"></i></a>
+        </td>
+      </tr>
+      {% empty %}<tr><td colspan="8" class="text-center text-muted py-4">No employees found.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block page_title %}Employee Detail{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h4>{{ employee.name }}</h4>
+  <div>
+    <a href="{% url 'employee_update' employee.pk %}" class="btn btn-primary"><i class="fas fa-edit me-1"></i>Edit</a>
+    <a href="{% url 'employee_list' %}" class="btn btn-outline-secondary ms-2"><i class="fas fa-arrow-left me-1"></i>Back</a>
+  </div>
+</div>
+<div class="form-card">
+  <div class="row g-3">
+    <div class="col-md-6"><strong>Employee ID:</strong> {{ employee.employee_id }}</div>
+    <div class="col-md-6"><strong>Name:</strong> {{ employee.name }}</div>
+    <div class="col-md-6"><strong>Phone:</strong> {{ employee.phone }}</div>
+    <div class="col-md-6"><strong>Position:</strong> {{ employee.get_position_display }}</div>
+    <div class="col-md-6"><strong>Salary:</strong> PKR {{ employee.salary }}</div>
+    <div class="col-md-6"><strong>Joining Date:</strong> {{ employee.joining_date }}</div>
+    <div class="col-md-6"><strong>Status:</strong> {% if employee.is_active %}<span class="badge bg-success">Active</span>{% else %}<span class="badge bg-secondary">Inactive</span>{% endif %}</div>
+  </div>
+</div>
+{% endblock %}
